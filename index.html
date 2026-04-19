@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Budget Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background: #4b7fe7;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            margin-bottom: 4rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 0.25rem;
+            color: #171718;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .balanced-card {
+            background: linear-gradient(135deg, #0b1221 0% #f172af 100%);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            margin: 1.8rem 0 3rem 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 10px 20px -5px rgb(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+
+        }
+        .balance-label {
+            font-size:0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #10b981;
+            line-height: 1;
+            word-break: break-word;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #10b981;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        button{
+            width: 100%;
+            padding: 0.9rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .expense-list {
+            margin-top: 2rem;
+        }
+
+        .expense-list h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .expense-item {
+            background: #fefefe;
+            padding: 0.85rem 1rem;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            border: 1px solid #eef2ff;
+            transition: all 0.15s ease;
+        }
+        
+        .delete-btn {
+            background: #ef4444;
+            width: auto;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 1rem;
+            }
+            .container {
+                padding: 6rem;
+            }
+            .balance-amount {
+                font-size: 2.2rem;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        .balanced-card {
+            margin-bottom: 10rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.8rem;
+        }
+    </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Budget Tracker</h1>
+
+            <!-- Balance Card - Stands alone-->
+            <div class="balance-card">
+                <div class="balance-label">Current Balance</div>
+                <div class="balance-amount" id="balanceDisplay">$0</div>
+            </div> 
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="budgetInput" placeholder="Enter your budget">
+            <button id="setBudgetBtn">Set Budget</button>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="expenseName" placeholder="Expense name">
+            <input type="number" id="expenseAmount" placeholder="Amount">
+            <button id="addExpenseBtn">Add Expense</button>
+        </div>
+
+        <div class="expense-list">
+            <h3>Expenses</h3>
+            <div id="expenseList"></div>
+        </div>
+    </div>
+
+    <script>
+        //variables
+        let currentBalance = 0;
+        let expenses = [];
+
+        //Get elements
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const budgetInput = document.getElementById('budgetInput');
+        const setBudgetBtn = document.getElementById('setBudgetBtn');
+        const expenseName = document.getElementById('expenseName');
+        const expenseAmount = document.getElementById('expenseAmount');
+        const addExpenseBtn = document.getElementById('addExpenseBtn');
+        const expenseList = document.getElementById('expenseList');
+
+       
+
+        // Function to refresh and display all expenses
+        function refreshExpenseList() {
+            // Clear the list
+            expenseList.innerHTML = "";
+
+            // Loop through all expenses and display them
+            for (let i = 0; i < expenses.length; i++) {
+                const expense = expenses[i];
+
+                // Create div for this expense
+                const expenseDiv = document.createElement("div");
+                expenseDiv.className = "expense-item";
+
+                expenseDiv.innerHTML = `
+                <span>${expense.name}:${expense.amount}</span>
+                <button class="delete-btn" data-index="${i}">Delete</button>
+                `;
+
+
+                expenseList.appendChild(expenseDiv);
+            }
+
+            // Add delete functionality to each delete button
+            const deleteButtons = document.querySelectorAll(".delete-btn");
+            for (let i = 0; i < deleteButtons.length; i++) {
+
+                deleteButtons[i].addEventListener("click", function() {
+                    const index = this.getAttribute("data-index");
+                    deleteExpense(index);
+                });
+            }
+        }
+
+    
+
+        // Set budget function
+        function setBudget() {
+            const budget = Number(budgetInput.value);
+
+            if (budget <= 0 || isNaN(budget)) {
+                alert("Please enter a valid budget amount");
+                return;
+            }
+
+            currentBalance = budget;
+            expenses = [];
+            budgetInput.value = '';
+            balanceDisplay.textContent = "$" + currentBalance;
+            refreshExpenseList();
+            alert("Budget set to $" + budget);
+        }
+
+        function addExpense() {
+            const name = expenseName.value.trim();
+            const amount = Number(expenseAmount.value);
+
+            if (name=== "") {
+                alert("please enter an expense name");
+                return;
+            }
+
+            if (amount <= 0 || isNaN(amount)) {
+                alert("Please enter a valid amount");
+                return;
+            }
+
+            if (amount > currentBalance) {
+                alert("Not enough balance! You only have $" + currentBalance);
+                return;
+            }
+
+            expenses.push({name: name, amount: amount});
+            currentBalance = currentBalance - amount;
+            expenseName.value = "";
+            expenseAmount.value ="";
+            balanceDisplay.textContent = "$" + currentBalance;
+            refreshExpenseList();
+        }
+
+            // Function to deldete an expense
+        function deleteExpense(index) {
+            const deletedExpense = expenses[index];
+            expenses.splice(index, 1);
+            currentBalance = currentBalance + deleteExpense.amount;
+            balanceDisplay.textContent = "$" + currentBalance;
+            refreshExpenseList();
+            console.log("Deleted: " + deleteExpense.name + " - $" + deleteExpense.amount);
+        }
+        // Connect button
+       setBudgetBtn.addEventListener("click", setBudget);
+       addExpenseBtn.addEventListener("click", addExpense);
+    
+    </script>
+    </body>
+</html>
